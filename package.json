@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build:web": "expo export --platform web && node scripts/prepare-seo.mjs",
-    "verify:web": "node scripts/verify-web-build.mjs"
+    "verify:web": "node scripts/verify-web-build.mjs",
+    "verify:deployment": "node scripts/verify-deployment.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",

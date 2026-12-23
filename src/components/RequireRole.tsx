@@ -1,0 +1,3 @@
+import {PropsWithChildren} from 'react'; import {Redirect} from 'expo-router'; import {useLabStore} from '../store/useLabStore'; import {Role} from '../types';
+export function RequireAuth({children}:PropsWithChildren){const signedIn=useLabStore(s=>s.signedIn),ready=useLabStore(s=>s.authReady);if(!ready)return null;return signedIn?<>{children}</>:<Redirect href="/login"/>}
+export function RequireRole({allow,children}:{allow:Role[];children:React.ReactNode}){const signedIn=useLabStore(s=>s.signedIn),ready=useLabStore(s=>s.authReady);const role=useLabStore(s=>s.role);if(!ready)return null;if(!signedIn)return <Redirect href="/login"/>;if(!allow.includes(role))return <Redirect href="/(tabs)"/>;return <>{children}</>}

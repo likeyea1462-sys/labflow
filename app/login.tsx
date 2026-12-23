@@ -1,0 +1,29 @@
+import {useState} from 'react';
+import {router} from 'expo-router';
+import {Pressable,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
+import {Button,Field} from '@/components/ui';
+import {demoAccounts,DEMO_CREDENTIALS,useLabStore} from '@/store/useLabStore';
+import {colors,radius,shadow,type} from '@/theme';
+import {isMockMode} from '@/lib/supabase';
+import {hydrateService,signInService} from '@/lib/supabaseRepository';
+
+export default function Login(){
+ const {width}=useWindowDimensions(); const wide=width>=900;
+ const login=useLabStore(s=>s.login),loginAsDemo=useLabStore(s=>s.loginAsDemo);
+ const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState('');
+ const submit=async()=>{setError('');try{if(isMockMode){const result=login(email,password);if(!result.ok){setError(result.error||'로그인할 수 없습니다.');return}}else{await signInService(email,password);await hydrateService()}router.replace('/(tabs)')}catch(e){setError(e instanceof Error?e.message:'로그인할 수 없습니다.')}};
+ return <View style={[s.page,wide&&s.wide]}>
+  {wide&&<View style={s.brandPanel}><View style={s.logo}><Text style={s.logoText}>L</Text></View><Text style={s.brand}>LABFLOW</Text><Text style={s.hero}>연구실의 모든 흐름을{`\n`}하나의 공간에서.</Text><Text style={s.heroSub}>방별 연구활동, 과제, 기록과 성과를 교수와 학생이 안전하게 연결합니다.</Text><View style={s.quote}><Ionicons name="sparkles" size={19} color="#91B4FF"/><Text style={s.quoteText}>연구의 과정이 기록되고, 기록이 성장이 됩니다.</Text></View></View>}
+  <View style={s.formPanel}><View style={s.form}>
+   <View style={s.mobileBrand}><View style={s.logoSmall}><Text style={s.logoText}>L</Text></View><Text style={s.brandSmall}>LABFLOW</Text></View>
+   <Text style={s.title}>다시 만나 반가워요</Text><Text style={s.subtitle}>계정으로 로그인해 연구 공간으로 이동하세요.</Text>
+   <View style={s.fields}><Field label="이메일" value={email} onChangeText={v=>{setEmail(v);setError('')}} autoCapitalize="none" keyboardType="email-address" placeholder="name@university.ac.kr"/><Field label="비밀번호" value={password} onChangeText={v=>{setPassword(v);setError('')}} secureTextEntry placeholder="비밀번호를 입력하세요"/>{error&&<View style={s.error}><Ionicons name="alert-circle" size={17} color={colors.danger}/><Text style={s.errorText}>{error}</Text></View>}<Pressable><Text style={s.forgot}>비밀번호를 잊으셨나요?</Text></Pressable><Button title="로그인" onPress={submit}/></View>
+   {isMockMode&&<><View style={s.divider}><View style={s.line}/><Text style={s.dividerText}>또는</Text><View style={s.line}/></View>
+   <Button secondary icon="mail-open-outline" title="초대 코드로 가입하기" onPress={()=>router.push('/invite')}/>
+   <View style={s.demo}><View style={s.demoHeader}><Text style={s.demoTitle}>UI 테스트용 데모</Text><Text style={s.demoPassword}>비밀번호 {DEMO_CREDENTIALS.password}</Text></View>{demoAccounts.map(a=><Pressable key={a.id} onPress={()=>{loginAsDemo(a.id);router.replace('/(tabs)')}} style={s.demoAccount}><View style={s.avatar}><Text style={s.avatarText}>{a.avatar}</Text></View><View style={{flex:1}}><Text style={s.accountName}>{a.name}</Text><Text style={s.accountMeta}>{a.email} · {a.role==='professor'?'교수':'학생'}</Text></View><Ionicons name="arrow-forward" size={17} color={colors.muted}/></Pressable>)}</View></>}
+   <Text style={s.legal}>교수 권한은 관리자 검증을 거친 서버 프로필로만 부여됩니다.</Text>
+  </View></View>
+ </View>;
+}
+const s=StyleSheet.create({page:{flex:1,backgroundColor:colors.bg},wide:{flexDirection:'row'},brandPanel:{width:'48%',backgroundColor:colors.navy,padding:64,justifyContent:'center'},logo:{width:54,height:54,borderRadius:17,backgroundColor:colors.primary,alignItems:'center',justifyContent:'center'},logoSmall:{width:38,height:38,borderRadius:12,backgroundColor:colors.primary,alignItems:'center',justifyContent:'center'},logoText:{fontSize:23,fontWeight:'900',color:'white'},brand:{fontSize:14,fontWeight:'900',letterSpacing:2,color:'#91B4FF',marginTop:24},brandSmall:{fontSize:18,fontWeight:'900',color:colors.text,letterSpacing:.5},hero:{fontSize:42,lineHeight:54,fontWeight:'900',letterSpacing:-1.5,color:'white',marginTop:22},heroSub:{...type.body,color:'#B9C6D9',maxWidth:480,marginTop:20},quote:{flexDirection:'row',gap:10,alignItems:'center',marginTop:54},quoteText:{...type.caption,color:'#91A3BD'},formPanel:{flex:1,alignItems:'center',justifyContent:'center',padding:24},form:{width:'100%',maxWidth:440,backgroundColor:'white',borderRadius:radius.xxl,padding:32,borderWidth:1,borderColor:colors.line,...shadow.card},mobileBrand:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:30},title:{...type.title,color:colors.text},subtitle:{...type.body,color:colors.muted,marginTop:7},fields:{gap:15,marginTop:28},forgot:{...type.caption,color:colors.primary,fontWeight:'800',textAlign:'right'},error:{flexDirection:'row',gap:7,alignItems:'center',backgroundColor:colors.dangerSoft,padding:11,borderRadius:11},errorText:{...type.caption,color:colors.danger},divider:{flexDirection:'row',alignItems:'center',gap:12,marginVertical:21},line:{height:1,backgroundColor:colors.line,flex:1},dividerText:{...type.caption,color:colors.muted},demo:{marginTop:22,padding:14,borderRadius:radius.lg,backgroundColor:colors.surfaceMuted},demoHeader:{flexDirection:'row',justifyContent:'space-between',marginBottom:6},demoTitle:{...type.caption,fontWeight:'800',color:colors.text},demoPassword:{...type.micro,color:colors.muted},demoAccount:{flexDirection:'row',alignItems:'center',gap:10,minHeight:49,borderTopWidth:1,borderTopColor:colors.line},avatar:{width:31,height:31,borderRadius:10,backgroundColor:colors.primarySoft,alignItems:'center',justifyContent:'center'},avatarText:{fontSize:12,fontWeight:'900',color:colors.primary},accountName:{...type.caption,fontWeight:'800',color:colors.text},accountMeta:{fontSize:10,color:colors.muted,marginTop:1},legal:{...type.micro,color:colors.muted,textAlign:'center',marginTop:18}});

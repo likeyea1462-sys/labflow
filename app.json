@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "LABFLOW",
+    "slug": "labflow",
+    "scheme": "labflow",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": false },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.labflow.mobile" },
+    "android": { "package": "app.labflow.mobile" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

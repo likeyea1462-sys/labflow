@@ -1,0 +1,5 @@
+import { LabRoom, RoomInvitation, RoomMember, Role } from '../types';
+export function canManageRooms(role:Role){return role==='professor'||role==='admin'}
+export function canAccessRoom(userId:string,role:Role,room:LabRoom,members:RoomMember[],ownedLabId='lab-ai'){if(role==='professor'||role==='admin')return room.labId===ownedLabId;return members.some(m=>m.userId===userId&&m.roomId===room.id&&m.status==='active')}
+export function validateInvitation(invite:RoomInvitation|undefined,now=new Date()){if(!invite)return {valid:false,reason:'초대 코드를 찾을 수 없습니다.'};if(invite.revokedAt)return {valid:false,reason:'취소된 초대 코드입니다.'};if(new Date(invite.expiresAt)<=now)return {valid:false,reason:'만료된 초대 코드입니다.'};if(invite.usedCount>=invite.maxUses)return {valid:false,reason:'사용 횟수를 초과한 초대 코드입니다.'};return {valid:true,reason:''}}
+export function canReadPersonalTask(viewerId:string,viewerRole:Role,ownerId:string,assignedBy?:string,sharedWithProfessor=false){if(viewerId===ownerId)return true;if(viewerRole==='professor')return assignedBy===viewerId||sharedWithProfessor;return false}
